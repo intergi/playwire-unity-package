@@ -9,98 +9,65 @@
 # Requirements
 
 - Unity 6000.0.23f1+ (LTS)
-- iOS 13.0+ XCode 26.0
+- iOS 13.0+ and Xcode 26.0
 - Android API 25+
 
 # Installation
 
-Follow these steps to import the `Playwire Unity SDK` to your project:
+The `Playwire Unity SDK` can be installed with the Unity Package Manager (recommended) or by importing a `.unitypackage`. Both install the same plugin, and the native Playwire SDKs are added to your iOS and Android projects automatically when you build.
 
-1. Download the latest `Playwire Unity SDK` package [here](https://github.com/intergi/playwire-unity-package).
+## Option 1: Unity Package Manager (recommended)
+
+1. In the Unity Editor, open `Window > Package Manager` (under `Window > Package Management` in newer Unity versions).
+2. Click `+ > Install package from git URL...` and enter:
+
+   ```text
+   https://github.com/intergi/playwire-unity-package.git#<version>
+   ```
+
+   Replace `<version>` with the release you want (see the [releases](https://github.com/intergi/playwire-unity-package/releases)). The version is required: without it Unity would try to install the default branch, which does not contain the package.
+
+   Alternatively, add the dependency to your project's `Packages/manifest.json`:
+
+   ```json
+   {
+     "dependencies": {
+       "com.playwire.unity": "https://github.com/intergi/playwire-unity-package.git#<version>"
+     }
+   }
+   ```
+
+3. To update, change the version in the URL (or in `manifest.json`).
+
+> **Note**: If your own scripts live in an [assembly definition](https://docs.unity3d.com/Manual/assembly-definition-files.html), add a reference to `Playwire.Runtime`. Scripts without an assembly definition need no change.
+
+## Option 2: `.unitypackage`
+
+1. Download `playwire-unity.unitypackage` from the [latest release](https://github.com/intergi/playwire-unity-package/releases/latest).
 2. Open the Unity Editor, go to `Assets > Import Package > Custom Package`.
 3. In the Import Unity Package window, keep all the files selected, then click `Import`.
-<img src="readme-resources/package_import.png" alt="package-import" width="600"/>
-4. Once importing has been finished, the set of dependencies should be resolved. Follow the [Dependencies installation](#dependencies-installation) section to resolve all required dependencies.
-5. Search for the initialization metadata (`publisherId` and `appId`) emailed by your Playwire Account Manager.
-6. See the [Configuration](#configuration) section to adjust the project's configuration.
-7. Build and run your Unity project.
 
-# Dependencies installation
+The files are imported into `Assets/Playwire`. To update, import the newer `.unitypackage` over the existing one.
 
-The `Playwire Unity SDK` is configured to use the [External Dependency Manager](https://github.com/googlesamples/unity-jar-resolver) (formerly Play Services Resolver/Jar Resolver). This is a complex tool for managing and automating dependencies for iOS (CocoaPods) and Android (Gradle).
+## Native dependencies
 
-See the list of options to resolve and adjust settings in `Assets > External Dependency Manager`. If it is not available for you, go to `File > Build settings > Select iOS or Android > Switch Platform`.
+When you build, the plugin adds the native SDKs to the generated projects:
 
-> **Note**: If you are integrating an updated version of the `Playwire Unity SDK` on top of existing one, you may face an issue while building iOS project's workspace. The thing is Unity fails to download newest podspecs from remote repository to your local repository (`Users/<USER_NAME>/.cocoapods/repo`) while building iOS project. Thus you need to do it by yourselves just by running command to actualize local `Playwire iOS` pods. By default pod repo's name is `intergi` and to update latest podspecs, please run the next command in Terminal.
+- **Android**: `com.intergi.playwire:playwiresdk_total` and the Maven repositories it needs are added to the exported Gradle project.
+- **iOS**: the [`playwire-ios-spm`](https://github.com/intergi/playwire-ios-spm) Swift package is added to the exported Xcode project and resolved by Xcode. Open `Unity-iPhone.xcodeproj` (not a workspace), and make sure Xcode can reach GitHub the first time it resolves packages.
 
-```bash
-$ pod repo update intergi
-```
-## iOS
-
-The External Dependency Manager uses [CocoaPods](https://guides.cocoapods.org/using/getting-started.html#getting-started) to install the iOS dependencies.
-
-All dependencies are resolved automatically during the build process. The build scripts run specified pod commands to install dependencies and configure an iOS project according to the settings. You can check and adjust resolver settings in `Assets > External Dependency Manager > iOS Resolver > Settings`.
-
-> **Note**: The `Playwire Unity SDK` requires CocoaPods version >= `1.10.2` to install the iOS dependencies.
-## Android
-
-The External Dependency Manager uses [Gradle](https://docs.gradle.org/current/userguide/getting_started.html) to install the Android dependencies.
-
-To resolve required dependencies for Android you should follow next steps:
-
-1. Go to `Edit > Project Settings > Player > Settings for Android > Publishing Settings` and check `Custom Gradle Settings Template`. 
-
-<img src="readme-resources/player_android_settings.png" alt="player_android_settings" width="700"/>
-
-Once you check this option, you will see the path where this file is stored. You should open and modify it with next changes:
-
-```gradle
-// ...
-pluginManagement {
-    repositories {
-        **ARTIFACTORYREPOSITORY**
-        gradlePluginPortal()
-        google()
-        mavenCentral()
-    }
-}
-
-include ':launcher', ':unityLibrary'
-**INCLUDES**
-
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
-    repositories {
-        **ARTIFACTORYREPOSITORY**
-        google()
-        mavenCentral()
-        flatDir {
-            dirs "${project(':unityLibrary').projectDir}/libs"
-        }
-        maven { url 'https://android-sdk.is.com/' }
-        maven { url 'https://artifact.bytedance.com/repository/pangle/' }
-        maven { url 'https://cboost.jfrog.io/artifactory/chartboost-ads/' }
-        maven { url 'https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea' }
-        maven { url 'https://repo.pubmatic.com/artifactory/public-repos/' }
-        maven { url 'https://maven.ogury.co' }
-        maven { url 'https://s3.amazonaws.com/smaato-sdk-releases/' }
-        maven { url 'https://verve.jfrog.io/artifactory/verve-gradle-release' }
-    }
-}
-```
-1. Go to `Edit > Project Settings > Player > Settings for Android > Publishing Settings` and check `Custom Main Gradle Template` checkbox.
-1. Go to `Assets > External Dependency Manager > Android Resolver > Settings`, and verify that `Patch mainTemplate.gradle` is enabled.
-<img src="readme-resources/patch_main_gradle.png" alt="patch_main_gradle" width="700"/>
-
-1. When done, go to `Assets > External Dependency Manager > Android Resolver`, and click `Force Resolve` to start the automatic dependency resolving.
+Nothing needs to be resolved or installed manually.
 
 # Configuration
 
-You must provide some modifications for `PostBuildProcessor`. There is a service that simplifies the `Playwire Unity SDK` integration, because it takes over iOS and Android projects adjustments, such as, setup required identifiers, settings and permissions, etc.
-Open `Assets/Playwire/Editor/PostBuildProcessorAndroid.cs` and `Assets/Playwire/Editor/PostBuildProcessoriOS.cs` replace `gamAppId` values with your personal identifiers. These identifiers have to be emailed by your Playwire Account Manager.
+Open `Edit > Project Settings > Playwire` and enter your Google Ad Manager app IDs (Android and iOS). These identifiers are emailed by your Playwire Account Manager.
 
-This step is mandatory to avoid runtime issues.
+This step is mandatory: builds fail with an error message when the app ID of the platform you are building is empty.
+
+The same page lets you control the iOS App Tracking Transparency description. The settings are stored in `ProjectSettings/PlaywireSettings.asset`, so they are saved with your project and you can commit the file.
+
+During the build, the plugin also adjusts the generated projects for you: Android permissions, features and metadata, the iOS `Info.plist` (Google app ID, tracking description, SKAdNetwork identifiers) and linker flags.
+
 # Usage
 
 ## CMP
