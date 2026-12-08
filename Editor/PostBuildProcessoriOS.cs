@@ -126,8 +126,9 @@ internal class PostBuildProcessoriOS: PostBuildProcessorBase
         "    if grep -qx \"$NAME\" \"$SEEN\"; then continue; fi\n" +
         "    echo \"$NAME\" >> \"$SEEN\"\n" +
         "    if [ ! -d \"$BUILT/$NAME.framework\" ]; then continue; fi\n" +
+        // cp -L: archive builds link package outputs (e.g. <Package>_<Target>.bundle) into the intermediates folder, and a copied symlink would dangle
         "    rm -rf \"$APP_FRAMEWORKS/$NAME.framework\"\n" +
-        "    cp -R \"$BUILT/$NAME.framework\" \"$APP_FRAMEWORKS/\"\n" +
+        "    cp -RL \"$BUILT/$NAME.framework\" \"$APP_FRAMEWORKS/\"\n" +
         // Package binaries are read-only, which makes codesign fail with "Permission denied"
         "    chmod -R u+w \"$APP_FRAMEWORKS/$NAME.framework\"\n" +
         "    if [ -n \"$SIGN\" ]; then /usr/bin/codesign --force --sign \"$SIGN\" --preserve-metadata=identifier,entitlements \"$APP_FRAMEWORKS/$NAME.framework\"; fi\n" +
@@ -140,11 +141,11 @@ internal class PostBuildProcessoriOS: PostBuildProcessorBase
         "for FW in \"$BUILT\"/*.framework; do\n" +
         "  if [ -d \"$APP_FRAMEWORKS/$(basename \"$FW\")\" ]; then continue; fi\n" +
         "  for BUNDLE in \"$FW\"/*.bundle; do\n" +
-        "    if [ -d \"$BUNDLE\" ]; then rm -rf \"$APP_RESOURCES/$(basename \"$BUNDLE\")\"; cp -R \"$BUNDLE\" \"$APP_RESOURCES/\"; chmod -R u+w \"$APP_RESOURCES/$(basename \"$BUNDLE\")\"; fi\n" +
+        "    if [ -d \"$BUNDLE\" ]; then rm -rf \"$APP_RESOURCES/$(basename \"$BUNDLE\")\"; cp -RL \"$BUNDLE\" \"$APP_RESOURCES/\"; chmod -R u+w \"$APP_RESOURCES/$(basename \"$BUNDLE\")\"; fi\n" +
         "  done\n" +
         "done\n" +
         "for BUNDLE in \"$BUILT\"/*_*.bundle; do\n" +
-        "  if [ -d \"$BUNDLE\" ]; then rm -rf \"$APP_RESOURCES/$(basename \"$BUNDLE\")\"; cp -R \"$BUNDLE\" \"$APP_RESOURCES/\"; chmod -R u+w \"$APP_RESOURCES/$(basename \"$BUNDLE\")\"; fi\n" +
+        "  if [ -d \"$BUNDLE\" ]; then rm -rf \"$APP_RESOURCES/$(basename \"$BUNDLE\")\"; cp -RL \"$BUNDLE\" \"$APP_RESOURCES/\"; chmod -R u+w \"$APP_RESOURCES/$(basename \"$BUNDLE\")\"; fi\n" +
         "done\n";
 
     // The bridge imports <UnityFramework/UnityFramework-Swift.h>, so UnityFramework needs to be a Swift-enabled
