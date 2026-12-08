@@ -1,0 +1,19 @@
+{
+  "name": "com.playwire.unity",
+  "displayName": "Playwire SDK",
+  "version": "13.3.0-alpha.1",
+  "unity": "6000.0",
+  "unityRelease": "23f1",
+  "description": "Unity plugin for the Playwire SDK, used for in-app monetization on iOS and Android.",
+  "keywords": [
+    "playwire",
+    "ads",
+    "monetization",
+    "ios",
+    "android"
+  ],
+  "author": {
+    "name": "Playwire",
+    "url": "https://www.playwire.com"
+  }
+}
