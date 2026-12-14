@@ -18,7 +18,7 @@ public class PlaywireSDK :
     PlaywireSDKUnityEditor
 #endif
 {
-    private const string sdkVersion = "13.3.0-alpha.2";
+    private const string sdkVersion = "13.3.0";
 
     /// <summary>
     /// The version of the Playwire Unity SDK.
